@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Students{% endblock %}
+
+{% block content %}
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Students</h1>
+    <p class="text-sm text-slate-500 mt-1">Search, update details, or delete registered students.</p>
+  </div>
+  <a href="/register" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium shadow-sm">
+    + Register Student
+  </a>
+</div>
+
+<div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="p-4 border-b border-slate-200 flex flex-col sm:flex-row gap-3 sm:items-center justify-between">
+    <input id="studentSearch" type="search" placeholder="Search by roll number, name, or department…"
+           class="w-full sm:w-96 rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+    <span id="studentCount" class="text-xs font-medium text-slate-500">Loading…</span>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full divide-y divide-slate-200 text-sm">
+      <thead class="bg-slate-50 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <tr>
+          <th class="px-6 py-3">Roll No</th>
+          <th class="px-6 py-3">Name</th>
+          <th class="px-6 py-3">Department</th>
+          <th class="px-6 py-3">Semester</th>
+          <th class="px-6 py-3 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody id="studentsTableBody" class="divide-y divide-slate-100">
+        <tr>
+          <td colspan="5" class="px-6 py-10 text-center text-slate-400">Loading students…</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Edit Student Modal -->
+<div id="editModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-4">Edit Student</h2>
+    <form id="editStudentForm" class="space-y-4">
+      <input id="editStudentId" type="hidden" />
+      <div>
+        <label for="editRollNo" class="block text-sm font-medium text-slate-700 mb-1">Roll Number</label>
+        <input id="editRollNo" type="text" required maxlength="50"
+               class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div>
+        <label for="editName" class="block text-sm font-medium text-slate-700 mb-1">Name</label>
+        <input id="editName" type="text" required maxlength="120"
+               class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="editDepartment" class="block text-sm font-medium text-slate-700 mb-1">Class / Department</label>
+          <input id="editDepartment" list="editDepartmentOptions" type="text" required maxlength="80"
+                 class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <datalist id="editDepartmentOptions">
+            {% for dept in departments %}
+              <option value="{{ dept }}"></option>
+            {% endfor %}
+          </datalist>
+        </div>
+        <div>
+          <label for="editSemester" class="block text-sm font-medium text-slate-700 mb-1">Semester</label>
+          <select id="editSemester" required
+                  class="w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            {% for sem in range(1, 7) %}
+              <option value="{{ sem }}">Semester {{ sem }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="cancelEditBtn" type="button"
+                class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">
+          Cancel
+        </button>
+        <button type="submit"
+                class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium">
+          Save Changes
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6">
+    <h2 class="text-lg font-semibold text-slate-900 mb-2">Delete Student?</h2>
+    <p id="deleteModalText" class="text-sm text-slate-600 mb-5"></p>
+    <div class="flex justify-end gap-2">
+      <button id="cancelDeleteBtn" type="button"
+              class="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">
+        Cancel
+      </button>
+      <button id="confirmDeleteBtn" type="button"
+              class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/students.js"></script>
+{% endblock %}

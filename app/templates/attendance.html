@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}Take Attendance{% endblock %}
+
+{% block head_extra %}
+<script defer src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.14/dist/face-api.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+  <div>
+    <h1 class="text-2xl font-bold text-slate-900">Take Attendance</h1>
+    <p class="text-sm text-slate-500 mt-1">
+      Date: <span class="font-medium text-slate-700">{{ today }}</span> &middot;
+      Match threshold: <span class="font-mono text-xs">&lt; {{ face_threshold }}</span> &middot;
+      Stability: <span class="font-medium">{{ consecutive_frames }} consecutive frames</span>
+    </p>
+  </div>
+</div>
+
+<div id="statusBanner" class="mb-6 rounded-xl border border-indigo-200 bg-indigo-50 text-indigo-800 px-4 py-3 text-sm">
+  Loading face recognition models and enrolled student profiles…
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+  <!-- Webcam Feed -->
+  <div class="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm p-5">
+    <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-4">
+      <div class="flex-1">
+        <label for="subjectSelect" class="block text-sm font-medium text-slate-700 mb-1">Subject *</label>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <select id="subjectSelect"
+                  class="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            {% for subj in existing_subjects %}
+              <option value="{{ subj }}">{{ subj }}</option>
+            {% endfor %}
+            <option value="__custom__">+ Custom subject…</option>
+          </select>
+          <input id="subjectInput" type="text" maxlength="120"
+                 value="{{ existing_subjects[0] if existing_subjects else '' }}"
+                 placeholder="Enter custom subject"
+                 class="hidden flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button id="openCameraBtn" type="button"
+                class="px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium">
+          Open Camera
+        </button>
+        <button id="switchCameraBtn" type="button"
+                title="Switch between front and rear camera"
+                class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="switchCameraLabel">Rotate (Front)</span>
+        </button>
+        <button id="startAttendanceBtn" type="button" disabled
+                class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium disabled:opacity-50">
+          Start Session
+        </button>
+        <button id="stopAttendanceBtn" type="button" disabled
+                class="px-4 py-2 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-medium disabled:opacity-50">
+          Stop
+        </button>
+      </div>
+    </div>
+
+    <div class="video-stage w-full aspect-[4/3] bg-slate-900 rounded-lg border border-slate-200">
+      <video id="attendanceVideo" autoplay muted playsinline></video>
+      <canvas id="attendanceOverlay"></canvas>
+    </div>
+
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <span id="enrolledCount">Enrolled profiles loaded: 0</span>
+      <span id="lastDecision" class="font-medium text-slate-700">Waiting to start…</span>
+    </div>
+  </div>
+
+  <!-- Session Activity Log -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 flex flex-col">
+    <h2 class="text-base font-semibold text-slate-900 mb-3">Session Log</h2>
+    <ul id="sessionLog" class="space-y-2.5 text-sm overflow-y-auto max-h-[420px] flex-1 pr-1">
+      <li class="text-slate-400 text-xs text-center py-8">Recognized check-ins will appear here.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.FACETRACK_CONFIG = {
+    threshold: {{ face_threshold }},
+    consecutiveFrames: {{ consecutive_frames }}
+  };
+</script>
+<script src="/static/js/attendance.js"></script>
+{% endblock %}
